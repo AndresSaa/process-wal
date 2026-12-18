@@ -57,5 +57,5 @@ jobs:
       # coverage just built dist/, so skip the redundant prepack rebuild.
       - if: matrix.os == 'ubuntu-latest' && matrix.node == 24
         run: npm run lint:package -- --skip-build
-      - if: !(matrix.os == 'ubuntu-latest' && matrix.node == 24)
+      - if: matrix.os != 'ubuntu-latest' || matrix.node != 24
         run: npm run smoke:package -- --skip-build
