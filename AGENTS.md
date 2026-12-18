@@ -39,6 +39,10 @@ npm run smoke:package  # install the packed tarball and import it (in lint:packa
 importing it by name. publint and attw read the package; only that step proves
 it loads.
 
+`docs:diagram` requires a one-time `npm --prefix scripts/diagram ci` to install
+the isolated Mermaid/Puppeteer and sharp dependencies; `check:diagrams` and the
+rest of the suite run without them.
+
 There is no `npm run release`. A release is a merged version-bump PR followed by
 a `vX.Y.Z` tag push; `.github/workflows/release.yml` does the rest.
 

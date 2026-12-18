@@ -23,11 +23,6 @@ jobs:
       contents: write
       id-token: write
 
-    env:
-      # check:diagrams only compares hashes, so nothing here needs a browser.
-      # Publishing is the last job that should depend on a 150 MB download.
-      PUPPETEER_SKIP_DOWNLOAD: "true"
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -101,7 +96,7 @@ jobs:
       - run: npm run lint
       - run: npm run coverage
       - run: npm run check:diagrams
-      - run: npm run lint:package
+      - run: npm run lint:package -- --skip-build
 
       # No NODE_AUTH_TOKEN: authentication and the provenance attestation both
       # come from OIDC. publishConfig in package.json carries --access public

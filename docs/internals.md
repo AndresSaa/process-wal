@@ -86,13 +86,15 @@ The diagram in the README is generated, not drawn. Its source is
 `.github/diagrams/mermaid-theme.json`, and the image is rebuilt with:
 
 ```sh
+npm --prefix scripts/diagram ci   # one-time install for the isolated renderer
 npm run docs:diagram
 ```
 
-Edit the `.mmd`, re-run that, and commit both the source and the regenerated
-`.github/assets/readme-flow.webp`. The source is deliberately kept in one place:
-a second copy pasted into this page would drift from the image the moment either
-one changed.
+The diagram tooling lives in `scripts/diagram/` so regular installs and CI stay
+free of Puppeteer and `sharp`. Edit the `.mmd`, re-run `npm run docs:diagram`,
+and commit both the source and the regenerated `.github/assets/readme-flow.webp`.
+The source is deliberately kept in one place: a second copy pasted into this
+page would drift from the image the moment either one changed.
 
 ## Origin
 

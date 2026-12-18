@@ -1,0 +1,9 @@
+{
+  "name": "process-wal-diagram",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "^12.2.0",
+    "sharp": "^0.35.5"
+  }
+}

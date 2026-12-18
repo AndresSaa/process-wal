@@ -69,9 +69,10 @@ Never weaken or delete a test to make a change pass.
   and CI work do not need one.
 - **A durability claim may only be documented if a test demonstrates it.**
 - Benchmark numbers come from `npm run bench` output, never from an estimate.
-- The readme diagram is generated. Edit `.github/diagrams/readme-flow.mmd`, run
-  `npm run docs:diagram`, and commit source and image together — CI checks that
-  the two agree.
+- The readme diagram is generated. Edit `.github/diagrams/readme-flow.mmd`,
+  install the isolated diagram renderer once if needed
+  (`npm --prefix scripts/diagram ci`), run `npm run docs:diagram`, and commit
+  source and image together — CI checks that the two agree.
 
 ## Pull requests
 

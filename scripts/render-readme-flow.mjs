@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -54,45 +54,24 @@ if (process.argv.includes("--check")) {
 
   console.log(`${relative(outputWebp)} is up to date with its source.`);
 } else {
-  // Imported here rather than at the top so that --check stays usable without
-  // Puppeteer's Chromium, which CI deliberately does not download.
-  const { run } = await import("@mermaid-js/mermaid-cli");
-  const { default: sharp } = await import("sharp");
-
-  await mkdir(assetsDir, { recursive: true });
-
-  const mermaidConfig = JSON.parse(await readFile(config, "utf8"));
-
+  const diagramRoot = path.join(root, "scripts", "diagram", "node_modules");
   try {
-    // mermaid-cli's `mmdc` entry point is a .cmd shim on Windows, and Node
-    // refuses to spawn one without a shell: ".bat and .cmd files are not
-    // executable on their own without a terminal, and therefore cannot be
-    // launched using child_process.execFile()". Calling the package's own
-    // run() sidesteps the shim, so this behaves the same on a Windows box as
-    // on a Linux runner.
-    await run(source, temporaryPng, {
-      quiet: true,
-      outputFormat: "png",
-      // Chromium's sandbox cannot start under the unprivileged containers CI
-      // runs in. The input is a trusted file from this repository, so dropping
-      // the sandbox costs nothing here and keeps one render path everywhere.
-      puppeteerConfig: { args: ["--no-sandbox", "--disable-setuid-sandbox"] },
-      parseMMDOptions: {
-        mermaidConfig,
-        backgroundColor: "#090B10",
-        // Mirrors `mmdc --width 1600 --scale 2`: the viewport is what the page
-        // is captured at, and the device pixel ratio is what makes it sharp.
-        viewport: { width: 1600, height: 600, deviceScaleFactor: 2 },
-      },
-    });
-
-    await sharp(temporaryPng)
-      .webp({ quality: 92, effort: 6, smartSubsample: true })
-      .toFile(outputWebp);
-  } finally {
-    await rm(temporaryPng, { force: true });
+    await Promise.all([
+      access(path.join(diagramRoot, "@mermaid-js", "mermaid-cli")),
+      access(path.join(diagramRoot, "sharp")),
+    ]);
+  } catch {
+    console.error("Diagram renderer dependencies are not installed.");
+    console.error(
+      "Run `npm --prefix scripts/diagram ci` once, then re-run `npm run docs:diagram`.",
+    );
+    process.exit(1);
   }
 
+  const { renderDiagram } = await import("./diagram/render.mjs");
+
+  await mkdir(assetsDir, { recursive: true });
+  await renderDiagram({ source, config, temporaryPng, outputWebp });
   await writeFile(fingerprintFile, expected);
 
   console.log(`Generated ${relative(outputWebp)}`);
