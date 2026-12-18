@@ -10,6 +10,10 @@ const debug = debuglog("process-wal");
 // Everything here exists so that a crash leaves the previous state or the next
 // one, never half of either.
 
+/**
+ * A single write can be short. Every caller that hands a whole buffer to the
+ * kernel has to loop, so it lives here once rather than at each call site.
+ */
 export function writeFully(fd: number, data: Buffer): void {
   let offset = 0;
   while (offset < data.length)

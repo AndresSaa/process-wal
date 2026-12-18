@@ -38,8 +38,3 @@ export function sweepTemporaries(dir: string): void {
     }
   }
 }
-
-/**
- * A single write can be short. Every caller that hands a whole buffer to the
- * kernel has to loop, so it lives here once rather than at each call site.
- */

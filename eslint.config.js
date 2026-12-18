@@ -4,10 +4,10 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    // Unlike prettier, eslint does not read .gitignore, so the editor's local
-    // history directory has to be excluded here too or it lints scratch copies
-    // of every file that has ever been edited.
-    ignores: ["coverage/**", "dist/**", ".history/**"],
+    // Unlike prettier, eslint does not read .gitignore, so local scratch and
+    // editor history directories have to be excluded here too or it lints
+    // untracked files left there.
+    ignores: ["coverage/**", "dist/**", ".history/**", ".ai/**"],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
