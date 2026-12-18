@@ -39,6 +39,10 @@ npm run smoke:package  # install the packed tarball and import it (in lint:packa
 importing it by name. publint and attw read the package; only that step proves
 it loads.
 
+`docs:diagram` requires a one-time `npm --prefix scripts/diagram ci` to install
+the isolated Mermaid/Puppeteer and sharp dependencies; `check:diagrams` and the
+rest of the suite run without them.
+
 There is no `npm run release`. A release is a merged version-bump PR followed by
 a `vX.Y.Z` tag push; `.github/workflows/release.yml` does the rest.
 
@@ -285,11 +289,12 @@ applies to every agent and tool working in this repository, with no exceptions.
   durability claims), and any impact on the contract invariants.
 - Squash-merge only; `main` history stays linear. Never force-push `main`; never
   skip hooks (`--no-verify`) or CI to get a merge through.
-- Merge requires green CI — lint + test + build across the **full Node × OS
-  matrix**: both active LTS lines on Linux, macOS and Windows. Those legs are
-  the repository's required checks, and they are what a merge waits on. Windows
-  is a first-class target, not a footnote: the maintainer develops on Windows,
-  so no POSIX-only assumptions in tests (paths, signals, rename semantics).
+- Merge requires green CI — lint + test + build across the **Node × OS
+  matrix**: both active LTS lines on Linux and Windows, plus the latest active
+  LTS line (Node 24) on macOS. Those legs are the repository's required checks,
+  and they are what a merge waits on. Windows is a first-class target, not a
+  footnote: the maintainer develops on Windows, so no POSIX-only assumptions in
+  tests (paths, signals, rename semantics).
 - One more leg runs Node Current, so `engines: >=22` stays a claim something
   checks. It is deliberately **not** a required check: it tracks a release
   nobody deploys yet, and an upstream regression there would otherwise block

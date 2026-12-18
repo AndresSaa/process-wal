@@ -14,7 +14,7 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   remaining `docs/` guides (`alternatives.md`, `benchmarks.md`, `durability.md`,
   `examples.md`, `internals.md`) from the tarball. That cuts the package from
   14 files (`121,630` bytes unpacked / `35,239` bytes `.tgz` in `1.5.1`) to 8
-  files (`68,030` bytes unpacked / `16,891` bytes `.tgz`), while keeping
+  files (`67,951` bytes unpacked / `16,854` bytes `.tgz`), while keeping
   `docs/api.md` offline in `node_modules` and the full guides and release notes
   on GitHub.
 

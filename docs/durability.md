@@ -133,4 +133,4 @@ log written by any 1.x can be opened by any later 1.x.
 
 ## What is tested
 
-Real-filesystem tests are the executable specification, not mocks. The suite exercises torn writes, corrupt checkpoints, deferred compaction on Windows, `SIGKILL` recovery in a spawned child process, and bounded RSS for both cursors and compaction, on Node 22 and 24 across Linux, macOS, and Windows.
+Real-filesystem tests are the executable specification, not mocks. The suite exercises torn writes, corrupt checkpoints, deferred compaction on Windows, `SIGKILL` recovery in a spawned child process, and bounded RSS for both cursors and compaction, on Node 22 and 24 across Linux and Windows, and Node 24 on macOS.

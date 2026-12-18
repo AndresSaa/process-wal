@@ -56,3 +56,22 @@ updates:
           - "*"
     commit-message:
       prefix: "ci"
+
+  # Diagram rendering tools live outside the root install so CI and normal
+  # development do not pull Puppeteer or sharp into node_modules.
+  - package-ecosystem: "npm"
+    directory: "/scripts/diagram"
+    schedule:
+      interval: "monthly"
+    groups:
+      diagram-dependencies:
+        applies-to: version-updates
+        patterns:
+          - "*"
+      diagram-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "chore"
+      include: "scope"

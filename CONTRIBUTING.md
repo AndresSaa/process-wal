@@ -52,9 +52,10 @@ behaviour, the test goes in the same pull request:
 - Cursor changes must cover both snapshot consistency and descriptor release.
 
 **Windows is a first-class target.** The maintainer develops on it and CI runs
-the full Node 22/24 × Linux/macOS/Windows matrix. No POSIX-only assumptions
-about paths, signals, or rename semantics — renaming over an open file fails on
-Windows, and the cursor and compaction design already accounts for that.
+Node 22 and 24 on Linux and Windows, plus Node 24 on macOS. No POSIX-only
+assumptions about paths, signals, or rename semantics — renaming over an open
+file fails on Windows, and the cursor and compaction design already accounts for
+that.
 
 Never weaken or delete a test to make a change pass.
 
@@ -69,9 +70,10 @@ Never weaken or delete a test to make a change pass.
   and CI work do not need one.
 - **A durability claim may only be documented if a test demonstrates it.**
 - Benchmark numbers come from `npm run bench` output, never from an estimate.
-- The readme diagram is generated. Edit `.github/diagrams/readme-flow.mmd`, run
-  `npm run docs:diagram`, and commit source and image together — CI checks that
-  the two agree.
+- The readme diagram is generated. Edit `.github/diagrams/readme-flow.mmd`,
+  install the isolated diagram renderer once if needed
+  (`npm --prefix scripts/diagram ci`), run `npm run docs:diagram`, and commit
+  source and image together — CI checks that the two agree.
 
 ## Pull requests
 
