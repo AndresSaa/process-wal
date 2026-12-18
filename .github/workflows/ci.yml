@@ -25,11 +25,16 @@ jobs:
       fail-fast: false
       matrix:
         node: [22, 24]
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        # `engines` says >=22, which claims support for Current as well as the
-        # two LTS lines. One leg keeps that claim honest without tripling the
-        # matrix for a version nobody deploys yet.
+        os: [ubuntu-latest, windows-latest]
         include:
+          # One macOS leg keeps Darwin/APFS coverage without doubling macOS
+          # runner queue contention; POSIX is already exercised on both LTS
+          # lines via Linux.
+          - node: 24
+            os: macos-latest
+          # `engines` says >=22, which claims support for Current as well as the
+          # two LTS lines. One leg keeps that claim honest without tripling the
+          # matrix for a version nobody deploys yet.
           - node: 26
             os: ubuntu-latest
 
