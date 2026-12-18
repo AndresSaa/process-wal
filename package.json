@@ -32,9 +32,6 @@
     "access": "public",
     "provenance": true
   },
-  "overrides": {
-    "esbuild": "^0.28.2"
-  },
   "scripts": {
     "build": "tsup src/index.ts --format cjs,esm --dts --clean",
     "prepack": "npm run build",
