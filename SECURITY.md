@@ -78,7 +78,7 @@ as security reports:
   reaching the host process, is still in scope.
 - Vulnerabilities in development dependencies that cannot reach a consumer of
   the published package. The package ships with **zero runtime dependencies**,
-  and the tarball carries only `dist/`, `README.md`, `CHANGELOG.md`, `LICENSE`
+  and the tarball carries only `dist/`, `docs/api.md`, `README.md`, `LICENSE`
   and `package.json` — no scripts, no configuration, no tests.
 
 ## Supply chain

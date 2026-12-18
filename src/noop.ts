@@ -1,6 +1,11 @@
 import type { Wal, WalCursor, WalEntry, WalStats } from "./types.js";
 import { assertSequenceSpace, checkSeq, walClosed } from "./validate.js";
 
+/**
+ * Create an in-memory no-op `Wal<T>` with no disk I/O.
+ * Mirrors the lifecycle, option/sequence validation, and error codes of
+ * `createWal` as a dependency-injection seam for optional persistence.
+ */
 export function createNoopWal<T = unknown>(): Wal<T> {
   let seq = 0;
   let checkpointSeq = 0;

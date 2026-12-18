@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The published npm package now ships only `dist/` and `docs/api.md` alongside
+  `README.md`, `LICENSE`, and `package.json`, dropping `CHANGELOG.md` and the
+  remaining `docs/` guides (`alternatives.md`, `benchmarks.md`, `durability.md`,
+  `examples.md`, `internals.md`) from the tarball. That cuts the package from
+  14 files (`121,630` bytes unpacked / `35,239` bytes `.tgz` in `1.5.1`) to 8
+  files (`68,030` bytes unpacked / `16,891` bytes `.tgz`), while keeping
+  `docs/api.md` offline in `node_modules` and the full guides and release notes
+  on GitHub.
+
+### Documentation
+
+- Public TypeScript declarations (`createWal`, `createNoopWal`, `WalOptions`,
+  `Wal`) now include the full durability, disposal, and error-code contract
+  (`ERR_WAL_CLOSED`, `ERR_WAL_UNUSABLE`, `ERR_ENTRY_TOO_LARGE`,
+  `ERR_ENTRY_NOT_SERIALIZABLE`) in JSDoc, so IDEs and offline tooling read the
+  entire contract without leaving `dist/index.d.ts`.
+
 ## [1.5.1] - 2026-08-02
 
 ### Documentation
