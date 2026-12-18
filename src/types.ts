@@ -7,20 +7,32 @@
 // FrozenCursorOptions in cursor.ts. Centralising those would cost this file its
 // one useful property.
 
+/**
+ * Configuration for `createWal`. Every option is optional; invalid values
+ * throw `RangeError` at construction rather than at first use.
+ */
 export interface WalOptions {
   /** Directory that owns wal.jsonl and wal.checkpoint. Default: ./data. */
   dir?: string;
-  /** Flush each mutation to storage instead of stopping at the page cache. */
+  /**
+   * Flush each mutation to storage instead of stopping at the page cache.
+   * Covers appends, checkpoints, compaction, and `close()`. Default: false.
+   */
   fsync?: boolean;
-  /** Run compaction on an unref'ed timer, or disable it with null. */
+  /**
+   * Run `compact()` on an unref'ed timer (in ms), or `null` to disable.
+   * Failures emit a `ProcessWalWarning` via `process.emitWarning`. Default: null.
+   */
   compactInterval?: number | null;
-  /** Maximum UTF-8 bytes for one complete JSONL record. Default: 1 MiB. */
+  /** Maximum UTF-8 bytes for one complete JSONL record on write. Default: 1 MiB. */
   maxEntryBytes?: number;
   /**
-   * Reject a record already on disk that exceeds this many bytes, instead of
-   * reading it. Off by default: lowering it below what a log was written with
-   * makes that log unreadable, so it is opt-in for directories you do not
-   * fully trust rather than a mirror of maxEntryBytes.
+   * Reject a record already on disk that exceeds this many bytes with
+   * `ERR_ENTRY_TOO_LARGE` at open, instead of reading it. Default: null.
+   *
+   * Off by default: lowering it below what a log was written with makes that log
+   * unreadable, so it is opt-in for directories you do not fully trust rather
+   * than a mirror of maxEntryBytes.
    */
   maxReadEntryBytes?: number | null;
 }
@@ -60,25 +72,70 @@ export interface WalStats {
   reclaimableBytes: number;
 }
 
+/**
+ * Single-writer write-ahead log. Stable error `code` properties (not exported
+ * error classes) form the error contract:
+ * - `ERR_WAL_CLOSED`: thrown by every method except `close()` once closed.
+ * - `ERR_WAL_UNUSABLE`: thrown by every method except `close()` after a failed
+ *   or partial log write; close the instance and open a new one to heal the tail.
+ * - `ERR_ENTRY_TOO_LARGE`: thrown by `append`/`appendMany` past `maxEntryBytes`,
+ *   or by `createWal` when an on-disk record exceeds `maxReadEntryBytes`.
+ * - `ERR_ENTRY_NOT_SERIALIZABLE`: thrown by `append`/`appendMany` when
+ *   `JSON.stringify` throws or returns `undefined`.
+ */
 export interface Wal<T = unknown> {
-  /** Persist a JSON-serializable value before returning its sequence number. */
+  /**
+   * Synchronous. Persists a JSON-serializable value to the page cache (or
+   * storage when `fsync: true`) before returning its monotonic sequence number.
+   * Throws `ERR_WAL_CLOSED`, `ERR_WAL_UNUSABLE`, `ERR_ENTRY_NOT_SERIALIZABLE`,
+   * `ERR_ENTRY_TOO_LARGE`, or `RangeError` if sequence space is exhausted.
+   */
   append(value: T): number;
   /**
-   * Persist many values in one write and one flush, returning their sequence
-   * numbers. Returning means all of them are durable.
+   * Synchronous. Encodes the full batch before writing (an unserializable or
+   * oversized entry leaves the log and sequence untouched), then persists with
+   * one write and one flush. Non-transactional across crashes (a crash mid-write
+   * may leave a healed prefix); an empty array is a no-op.
+   * Throws `ERR_WAL_CLOSED`, `ERR_WAL_UNUSABLE`, `ERR_ENTRY_NOT_SERIALIZABLE`,
+   * `ERR_ENTRY_TOO_LARGE`, or `RangeError` if sequence space is exhausted.
    */
   appendMany(values: T[]): number[];
-  /** Mark every entry through seq as processed. */
+  /**
+   * Synchronous atomic replacement marking every entry through `seq` as
+   * processed. Lower or equal values are no-ops; advancing past `lastSeq`
+   * raises `lastSeq`. Throws `RangeError` for invalid `seq`, `ERR_WAL_CLOSED`,
+   * or `ERR_WAL_UNUSABLE`.
+   */
   checkpoint(seq: number): void;
-  /** Materialize entries newer than the current checkpoint. */
+  /**
+   * Materializes entries with `seq > checkpoint` in append order.
+   * Throws `ERR_WAL_CLOSED` or `ERR_WAL_UNUSABLE`.
+   */
   replay(): Array<WalEntry<T>>;
-  /** Stream a checkpoint and file-size snapshot without loading it all. */
+  /**
+   * Streams a frozen snapshot (checkpoint and file size fixed at creation),
+   * holding its own file descriptor until exhausted or disposed (`await using`)
+   * and deferring `compact()` while open.
+   * Throws `RangeError` for invalid `fromSeq`, `ERR_WAL_CLOSED`, or `ERR_WAL_UNUSABLE`.
+   */
   cursor(options?: CursorOptions): WalCursor<T>;
-  /** Atomically remove checkpointed records from the log. */
+  /**
+   * Synchronous atomic rewrite removing checkpointed records, or deferred while
+   * any cursor is open. A failed rename restores the writer and keeps the
+   * instance usable. Throws `ERR_WAL_CLOSED` or `ERR_WAL_UNUSABLE`.
+   */
   compact(): void;
-  /** Read the log's size and position without touching disk. */
+  /**
+   * Reads the log's position and byte accounting from memory without touching
+   * disk (`pendingEntries` equals `replay().length`; `reclaimableBytes` equals
+   * what `compact()` would free). Throws `ERR_WAL_CLOSED` or `ERR_WAL_UNUSABLE`.
+   */
   stats(): WalStats;
-  /** Flush when configured and release the writer. Idempotent. */
+  /**
+   * Synchronous and idempotent. Clears any `compactInterval` timer, flushes
+   * when `fsync: true`, and releases the writer descriptor. Never throws
+   * `ERR_WAL_CLOSED` or `ERR_WAL_UNUSABLE`.
+   */
   close(): void;
   /** Alias for close(), so `using wal = createWal()` releases it. */
   [Symbol.dispose](): void;

@@ -24,8 +24,7 @@
   },
   "files": [
     "dist",
-    "docs",
-    "CHANGELOG.md"
+    "docs/api.md"
   ],
   "sideEffects": false,
   "publishConfig": {

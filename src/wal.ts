@@ -33,6 +33,13 @@ import {
 
 const debug = debuglog("process-wal");
 
+/**
+ * Open or create a single-writer local WAL in `options.dir`.
+ * Sweeps leftover temporaries, heals an interrupted trailing record, falls back
+ * to checkpoint `0` if `wal.checkpoint` is corrupt, and validates monotonic seqs.
+ * Throws `RangeError` on invalid options, `SyntaxError` on a complete damaged
+ * or non-monotonic record, or `ERR_ENTRY_TOO_LARGE` past `maxReadEntryBytes`.
+ */
 export function createWal<T = unknown>(options: WalOptions = {}): Wal<T> {
   const { dir, fsync, compactInterval, maxEntryBytes, maxReadEntryBytes } =
     resolveOptions(options);
